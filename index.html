@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Derivadas Algebraicas</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0f172a,#1e293b);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+.container{
+width:100%;
+max-width:900px;
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(10px);
+padding:30px;
+border-radius:20px;
+color:white;
+}
+
+h1{
+text-align:center;
+margin-bottom:20px;
+color:#38bdf8;
+}
+
+input{
+width:100%;
+padding:15px;
+font-size:18px;
+border:none;
+border-radius:12px;
+outline:none;
+}
+
+button{
+width:100%;
+padding:15px;
+margin-top:10px;
+font-size:18px;
+background:#2563eb;
+color:white;
+border:none;
+border-radius:12px;
+cursor:pointer;
+}
+
+button:hover{
+background:#1d4ed8;
+}
+
+.resultado{
+margin-top:20px;
+background:#111827;
+padding:20px;
+border-radius:15px;
+}
+
+.paso{
+background:#1f2937;
+padding:10px;
+margin-bottom:10px;
+border-left:5px solid #38bdf8;
+border-radius:8px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>Calculadora de Derivadas Algebraicas</h1>
+
+<p>Ejemplos:</p>
+<ul>
+<li>x^2</li>
+<li>5x^3+2x</li>
+<li>3x^4-4x+7</li>
+<li>10</li>
+</ul>
+
+<br>
+
+<input
+id="funcion"
+placeholder="Escribe la función">
+
+<button onclick="derivar()">
+Calcular Derivada
+</button>
+
+<div id="resultado" class="resultado"></div>
+
+</div>
+
+<script>
+
+function derivar(){
+
+let expresion =
+document.getElementById("funcion").value
+.replace(/\s+/g,'');
+
+if(expresion===""){
+alert("Ingresa una función");
+return;
+}
+
+expresion = expresion.replace(/-/g,'+-');
+
+let terminos =
+expresion.split('+')
+.filter(t=>t!="");
+
+let pasos = [];
+let resultado = [];
+
+for(let termino of terminos){
+
+if(termino.includes('x')){
+
+let coef = 1;
+let exponente = 1;
+
+let partes = termino.split('x');
+
+if(partes[0]!=""){
+
+if(partes[0]=="-"){
+coef = -1;
+}else{
+coef = parseFloat(partes[0]);
+}
+}
+
+if(termino.includes("^")){
+exponente =
+parseFloat(
+termino.split("^")[1]
+);
+}
+
+let nuevoCoef =
+coef * exponente;
+
+let nuevoExp =
+exponente - 1;
+
+pasos.push(`
+<div class="paso">
+d/dx (${termino})<br>
+Regla de la potencia:<br>
+Multiplicar coeficiente por exponente.<br>
+${coef} × ${exponente}
+= ${nuevoCoef}<br>
+Nuevo exponente:
+${exponente}-1=
+${nuevoExp}
+</div>
+`);
+
+if(nuevoExp===0){
+
+resultado.push(`${nuevoCoef}`);
+
+}
+else if(nuevoExp===1){
+
+if(nuevoCoef===1)
+resultado.push(`x`);
+else if(nuevoCoef===-1)
+resultado.push(`-x`);
+else
+resultado.push(`${nuevoCoef}x`);
+
+}
+else{
+
+if(nuevoCoef===1)
+resultado.push(`x^${nuevoExp}`);
+else if(nuevoCoef===-1)
+resultado.push(`-x^${nuevoExp}`);
+else
+resultado.push(`${nuevoCoef}x^${nuevoExp}`);
+
+}
+
+}else{
+
+pasos.push(`
+<div class="paso">
+d/dx (${termino}) = 0<br>
+La derivada de una constante es 0.
+</div>
+`);
+
+}
+
+}
+
+document.getElementById("resultado").innerHTML =
+`
+<h2>Procedimiento</h2>
+${pasos.join('')}
+
+<h2>Resultado</h2>
+
+<p style="font-size:22px;">
+f'(x)=
+${resultado.join(' + ')
+.replace(/\+\s\-/g,'- ')}
+</p>
+`;
+
+}
+
+</script>
+
+</body>
+</html>
